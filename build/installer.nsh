@@ -1,5 +1,6 @@
 !include "nsDialogs.nsh"
 
+!ifndef BUILD_UNINSTALLER
 Var VcRuntimeCheckbox
 Var InstallVcRuntime
 
@@ -36,7 +37,9 @@ FunctionEnd
 !macro customInstall
   ${If} $InstallVcRuntime == ${BST_CHECKED}
     InitPluginsDir
-    File /oname=$PLUGINSDIR\install-vc-runtime.ps1 "${BUILD_RESOURCES_DIR}\install-vc-runtime.ps1"
+    SetOutPath "$PLUGINSDIR"
+    File "${BUILD_RESOURCES_DIR}\install-vc-runtime.ps1"
+    SetOutPath "$INSTDIR"
     nsExec::ExecToLog '"$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "$PLUGINSDIR\install-vc-runtime.ps1"'
     Pop $0
     ${If} $0 == 3010
@@ -46,3 +49,4 @@ FunctionEnd
     ${EndIf}
   ${EndIf}
 !macroend
+!endif
