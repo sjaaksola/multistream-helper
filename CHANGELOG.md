@@ -6,14 +6,13 @@ Labels: **NEW** for new features, **CHANGED** for changes to existing behavior, 
 
 ## Unreleased
 
-- **DOCS** Expanded the README with Windows setup, OBS and editor instructions, desktop screenshots, credits, and a roadmap.
-
 ## 1.2.3
 
 - **NEW** Added a Windows x64 installer alongside the portable build. Both include the runtime needed to launch the app.
 - **NEW** Added the **Platforms only** overlay layout for showing individual platforms and viewer counts.
 - **CHANGED** Ordered the account cards as Twitch, Kick, TikTok, YouTube, and Facebook.
 - **CHANGED** Added the `developer: djsanttu` credit next to the version number and included the version in the Windows download filenames.
+- **DOCS** Expanded the README with Windows setup, OBS and editor instructions, desktop screenshots, credits, and a roadmap.
 
 ## 1.2.2
 

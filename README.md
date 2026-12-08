@@ -13,7 +13,7 @@ Choose either Windows x64 build. Both include the runtime needed to launch the d
 | Installer | Run `Multistream-Viewers-<version>-Setup-Windows-x64.exe` and follow the setup wizard. Open **Multistream Viewers** from the Start menu afterward. |
 | Portable | Run `Multistream-Viewers-<version>-Windows-x64.exe` directly. |
 
-For version 1.2.3, update manually by closing the app and running the newer installer or portable executable. GitHub Releases and in-app update notifications are planned in the [next-release notes](NEXT_RELEASE.txt).
+Download the Windows builds from [GitHub Releases](https://github.com/sjaaksola/multistream-viewers/releases). To update version 1.2.3, close the app and run the newer installer or portable executable.
 
 See the [changelog](CHANGELOG.md) for what changed in each version.
 
@@ -39,8 +39,6 @@ A dash indicates an unavailable count. When some selected counts are available, 
 2. In OBS Studio, go to **Sources → + → Browser** and create a source.
 3. Leave **Local file** unchecked and paste the copied address into **URL**. The default is `http://127.0.0.1:8787/`. Use the address shown in the app if it chose another port.
 4. Start with **Width** set to **600** and **Height** set to **100**, then click **OK**. You can reposition the source in your scene.
-
-![OBS Browser Source properties showing the local overlay URL and a 600 by 100 viewport](docs/screenshots/obs-browser-source.png)
 
 After saving a design, reopen the source's properties and click **Refresh cache of current page**. The same URL can stay in the field. If SE.Live adds a suffix starting with `#`, the overlay still uses the address before it. [OBS Browser Source documentation](https://obsproject.com/kb/browser-source)
 
@@ -100,10 +98,12 @@ The viewer response contains a number or `null` for each selected, connected pla
 
 ## Roadmap
 
-- [ ] Publish the project and Windows builds on GitHub and add in-app update notifications.
+- [ ] Rename the app and repository to Multistream Helper for 1.3.0.
+- [ ] Add in-app update notifications and a Dark / Light setting under General.
+- [ ] Refresh the screenshots when 1.3.0 is ready.
 - [ ] Explore a native OBS Studio plugin version when development time allows.
 
-See the [v1.3.0 planning notes](NEXT_RELEASE.txt) for the next release's scope.
+See the v1.3.0 plans in [English](NEXT-STEPS-en.md) or [Finnish](NEXT-STEPS-fi.md).
 
 ## Credits
 
