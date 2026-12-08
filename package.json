@@ -1,6 +1,9 @@
 {
-  "name": "multistream-viewers",
-  "version": "1.2.3",
+  "name": "multistream-helper",
+  "version": "1.3.0",
+  "multistreamOAuth": {
+    "twitchClientId": "r9a55clv64eflsoz505qj1b66by796"
+  },
   "description": "Windows multistream viewer counter and OBS overlay editor",
   "main": "desktop/main.mjs",
   "private": true,
@@ -22,12 +25,13 @@
   },
   "build": {
     "appId": "local.multistream.viewers",
-    "productName": "Multistream Viewers",
-    "artifactName": "Multistream-Viewers-${version}-Windows-x64.${ext}",
+    "productName": "Multistream Helper",
+    "artifactName": "Multistream-Helper-${version}-Windows-x64.${ext}",
     "files": ["desktop/**/*", "overlay-server.mjs", "appearance.mjs", "public-viewers.mjs", "tiktok-viewers.mjs", "contaner-html.html", "container-css.css", "container-js.js", "package.json"],
     "win": { "icon": "desktop/app.ico", "signExecutable": false },
     "nsis": {
-      "artifactName": "Multistream-Viewers-${version}-Setup-Windows-x64.${ext}",
+      "include": "build/installer.nsh",
+      "artifactName": "Multistream-Helper-${version}-Setup-Windows-x64.${ext}",
       "oneClick": false,
       "perMachine": false,
       "allowElevation": false,

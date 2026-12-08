@@ -6,7 +6,15 @@ const assets = new Map([
   ['/', ['contaner-html.html', 'text/html']],
   ['/contaner-html.html', ['contaner-html.html', 'text/html']],
   ['/container-css.css', ['container-css.css', 'text/css']],
-  ['/container-js.js', ['container-js.js', 'text/javascript']]
+  ['/container-js.js', ['container-js.js', 'text/javascript']],
+  ['/favicon.ico', ['desktop/app.ico', 'image/x-icon']]
+]);
+const chatAssets = new Map([
+  ['/chat', ['desktop/chat-overlay.html', 'text/html']],
+  ['/chat/', ['desktop/chat-overlay.html', 'text/html']],
+  ['/chat-overlay.css', ['desktop/chat-overlay.css', 'text/css']],
+  ['/chat-overlay.mjs', ['desktop/chat-overlay.mjs', 'text/javascript']],
+  ['/platform-icons.mjs', ['desktop/platform-icons.mjs', 'text/javascript']]
 ]);
 
 export async function overlayDefaults() {
@@ -15,7 +23,8 @@ export async function overlayDefaults() {
   return { html, css, appearance: {} };
 }
 
-export function startOverlay({ port, getSnapshot, getDesign, getDisplay }) {
+export function startOverlay({ port, getSnapshot, getDesign, getDisplay, getChat }) {
+  // Both Browser Sources listen on loopback. OBS and the desktop preview use the same saved data.
   const host = '127.0.0.1';
   const server = createServer(async (request, response) => {
     response.setHeader('Cache-Control', 'no-store');
@@ -33,6 +42,17 @@ export function startOverlay({ port, getSnapshot, getDesign, getDisplay }) {
     try {
       const url = new URL(request.url, `http://${host}:${activePort}`);
       const { pathname } = url;
+      if (getChat && pathname === '/api/chat') {
+        response.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' }).end(JSON.stringify(getChat()));
+        return;
+      }
+      const chatAsset = getChat && chatAssets.get(pathname);
+      if (chatAsset) {
+        const [file, type] = chatAsset;
+        const content = await readFile(new URL(file, import.meta.url));
+        response.writeHead(200, { 'Content-Type': `${type}; charset=utf-8` }).end(content);
+        return;
+      }
       if (pathname === '/api/viewers') {
         const snapshot = getSnapshot();
         if (getDesign && url.searchParams.has('preview') && Object.keys(snapshot).length === 0) {
@@ -53,6 +73,11 @@ export function startOverlay({ port, getSnapshot, getDesign, getDisplay }) {
         return;
       }
       const [file, type] = asset;
+      if (pathname === '/favicon.ico') {
+        const icon = await readFile(new URL(file, import.meta.url));
+        response.writeHead(200, { 'Content-Type': type }).end(icon);
+        return;
+      }
       const isStylesheet = file === 'container-css.css';
       const design = getDesign?.(isPreview || (isStylesheet && url.searchParams.has('preview')));
       let content = !design || file === 'container-js.js'

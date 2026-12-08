@@ -4,46 +4,58 @@
 
 ## GitHub and updates
 
-- [ ] Rename the app to **Multistream Helper** and the GitHub repository to `multistream-helper` when releasing 1.3.0. Update the local `origin`, documentation links, package names, and update URLs. Verify that existing accounts, styles, and the OBS URL work after upgrading.
+- [x] Rename the app and packages to **Multistream Helper** and keep the existing Windows profile.
+- [x] Rename the GitHub repository to `multistream-helper` and update `origin` and the release link. The update API uses the repository ID.
+- [ ] Verify accounts, styles, and the OBS URL after upgrading the installed and portable builds.
 - [ ] Verify the original code license and attribution before making the repository public. Keep `.env`, credentials, and local settings out of source control and release packages.
 - [ ] Publish the Windows installer and portable build on GitHub Releases. Record user-facing changes in English in the [changelog](CHANGELOG.md) using `NEW`, `CHANGED`, `FIX`, `REMOVED`, and `DOCS`. Use the version's entries in the GitHub release notes.
-- [ ] Check for a newer stable GitHub Release when the app opens. Show the version found and ask whether to download it.
+- [x] Check for a newer stable public GitHub Release when the app opens. Show the version found and offer to open its download page.
 - [ ] For installed copies, download and verify the new installer, close the app, install the update, and relaunch. Prepare update metadata and verify the package's authenticity.
-- [ ] For portable copies, download the matching portable build. The user replaces the `.exe` file manually.
+- [x] For portable copies, download the matching Windows x64 build and verify its size and SHA-256 against GitHub release metadata. The user opens the new `.exe` manually.
+- [ ] Verify the portable download with a real public GitHub release.
 
 ## Interface and OBS
 
-- [ ] Remove the old `Cako Zone Viewer Counter v1.0.0` header comment from the default HTML and CSS in Customize. Keep any attribution required by the license.
-- [ ] Use the new app name as the browser page title and the app icon as its favicon.
-- [ ] Show the main window scrollbar only when the content exceeds the window height.
-- [ ] After a successful **Save to OBS**, show the active Browser Source URL, which defaults to `http://127.0.0.1:8787/`. Explain that the URL can stay in the field and the user can load the new styling by clicking **Refresh cache of current page** and **OK** in OBS.
-- [ ] Before **Load defaults**, ask “Are you sure you want to restore the default styles?” with **Yes** and **No** buttons.
+- [x] Remove the old `Cako Zone Viewer Counter v1.0.0` header comment from the default HTML and CSS in Customize. Keep the creator credit in the README.
+- [x] Use the new app name as the browser page title and the app icon as its favicon.
+- [x] Show the main window scrollbar only when the content exceeds the window height.
+- [x] After a successful **Save to OBS**, show the active Browser Source URL, which defaults to `http://127.0.0.1:8787/`. Explain that the URL can stay in the field and the user can load the new styling by clicking **Refresh cache of current page** and **OK** in OBS.
+- [x] Ask for confirmation before **Load defaults**, with **Yes** and **No** buttons.
 
 ## Settings
 
-- [ ] Add a settings page with stacked **General**, **Streaming accounts**, and **TTS (Text-to-Speech)** sections. Save changes immediately.
-- [ ] Store portable TTS models, styles, public channel names, and other ordinary settings beside the `.exe`. Keep credentials and secrets encrypted under the Windows user profile.
+- [x] Add **General** settings with automatic saving.
+- [x] Add **TTS (Text-to-Speech)** below **General**.
+- [x] Put **General**, **Streaming accounts**, and **TTS** in separate settings tabs.
+- [x] Store the portable Piper engine and voice models beside the `.exe`.
+- [x] Store portable styles, public channel names, and ordinary settings beside the `.exe`. Keep credentials and secrets encrypted under the Windows user profile.
 
 ### General
 
-- [ ] Launch the app when Windows starts.
-- [ ] App language. English by default, with Finnish available. Start with AI-assisted translations for djsanttu to review.
-- [ ] App theme. Choose **Dark** or **Light**.
-- [ ] Check for updates when the app opens.
+- [x] Launch the packaged app when signing in to Windows. For portable builds, use the outer executable as the startup path.
+- [x] App language. English by default, with Finnish available. Initial AI-assisted translations are ready for djsanttu to review.
+- [x] App theme. Choose **Dark** or **Light**.
+- [x] Add an option to check for updates when the app opens.
 
 ### Streaming accounts
 
-- [ ] Add platform sign-in for chat access and show the sign-in status. Start with Twitch, Kick, and TikTok according to how each platform provides access to chat.
-- [ ] Put a **TTS** checkbox next to **Show in OBS** on each Accounts card. The checkbox controls whether that platform's chat is read aloud.
-- [ ] When a platform requires sign-in and chat access is missing, disable its TTS checkbox and show the tooltip “Sign in to use TTS.” Enable it when the required access is granted. Keep it available for public chats that can be read without signing in.
+- [x] Add Twitch browser authorization and sign-in status. Use public chat connections for Kick and TikTok.
+- [x] Add service icons and connection shortcuts. Support build-time configuration of a public Twitch Client ID for one-button browser authorization.
+- [x] Register and configure Multistream Helper's public Twitch Client ID.
+- [ ] Complete signed-in Twitch browser authorization and verify live chat in a packaged build.
+- [ ] Evaluate YouTube chat with an API key or Google OAuth and Facebook Page comments with Meta authorization before enabling their TTS switches.
+- [x] Add a **TTS** checkbox on each supported Accounts card, independent of **Show in OBS**. Disable it until the channel and required sign-in are available, with a tooltip explaining why.
+- [ ] Verify authorized Twitch and TikTok chat against real live broadcasts and confirm OBS application audio capture on Windows.
 
 ### TTS (Text-to-Speech)
 
-- [ ] Use Piper to read chat messages from selected platforms. Explain that voice models download as needed and speech is generated locally. Add a button to open PiperHub's language and voice catalog in a new browser tab.
-- [ ] Set the TTS language independently of the app language. Offer English by default and Finnish as an option. Show voices for the selected language in a separate dropdown and download the selected model.
-- [ ] Add sliders for voice speed (`length_scale`, lower is faster) and voice variation (`noise_scale`, starting at the model default).
-- [ ] Add a single-line test text field with a round white Play button and black triangle. Read the text with the current voice and settings.
-- [ ] Document how to capture the TTS audio in OBS Studio.
+- [x] Use Piper to synthesize test speech locally and link to PiperHub's language and voice catalog.
+- [x] Queue new chat messages from selected platforms using the Piper voice settings. Add an editable template with username, nickname, platform, and comment placeholders.
+- [x] Set the TTS language independently of the app language. Offer the pinned Piper catalog's single-speaker models, with English as the default. Show the selected language's voices in a separate dropdown and download the selected model with progress, size, and speed.
+- [x] Add TTS volume and confirm before resetting the voice settings to defaults.
+- [x] Add sliders for voice speed (`length_scale`, lower is faster) and voice variation (`noise_scale`, starting at the model default).
+- [x] Add a single-line test text field with a round white Play button and black triangle. Read the text with the current voice and settings.
+- [x] Document how to capture the TTS audio in OBS Studio.
 
 ## Documentation
 

@@ -1,0 +1,19 @@
+:root { color-scheme: dark; font-family: "Segoe UI", sans-serif; background: transparent; }
+* { box-sizing: border-box; }
+body { margin: 0; height: 100dvh; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; }
+body[data-position="top"] { justify-content: flex-start; }
+#chat-list { display: flex; flex-direction: column; gap: var(--gap, 8px); max-height: 100%; overflow: auto; }
+body:not(.desktop-preview) #chat-list { scrollbar-width: none; }
+.message {
+  flex: none; padding: var(--padding, 0); background: var(--background, transparent);
+  border-radius: 6px; color: var(--comment, white); font-size: var(--font-size, 22px); line-height: 1.35;
+  overflow-wrap: anywhere; text-shadow: 0 1px 3px #000b;
+}
+.nickname { color: var(--nickname, #a8ff60); font-weight: 650; }
+time { font-size: .75em; opacity: .8; }
+.service-icon { width: .9em; height: .9em; vertical-align: -.1em; }
+.service-twitch { color: #b999ff; }
+.service-kick { color: #a8ff60; }
+.service-tiktok { color: #69eaff; }
+#chat-empty { margin: auto; padding: 16px; color: #e6edf7; text-align: center; }
+[hidden] { display: none; }

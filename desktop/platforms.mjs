@@ -42,8 +42,9 @@ function setTokens(account, result) {
   account.expiresAt = Date.now() + Number(result.expires_in || 3600) * 1000;
 }
 
-async function receiveCode(provider, account, openBrowser, signal) {
+async function receiveCode(provider, account, openBrowser, signal, scope = oauth[provider].scope) {
   const settings = oauth[provider];
+  // Bind the browser callback and token exchange to this authorization attempt.
   const state = randomBytes(32).toString('base64url');
   const verifier = randomBytes(32).toString('base64url');
   const challenge = createHash('sha256').update(verifier).digest('base64url');
@@ -67,11 +68,11 @@ async function receiveCode(provider, account, openBrowser, signal) {
     }
     const code = url.searchParams.get('code');
     if (!code || url.searchParams.has('error')) {
-      response.writeHead(400).end('Sign-in was declined. Return to Multistream Viewers.');
+      response.writeHead(400).end('Sign-in was declined. Return to Multistream Helper.');
       reject(new Error('Sign-in was declined.'));
       return;
     }
-    response.end('Sign-in response received. You can close this tab and return to Multistream Viewers.');
+    response.end('Sign-in response received. You can close this tab and return to Multistream Helper.');
     resolve(code);
   });
   try {
@@ -82,11 +83,12 @@ async function receiveCode(provider, account, openBrowser, signal) {
     timeout.addEventListener('abort', cancel, { once: true });
     if (timeout.aborted) cancel();
     const redirect = `http://${settings.host}:${server.address().port}${path}`;
-    const args = provider === 'youtube' ? { access_type: 'offline', prompt: 'consent select_account' } : {};
+    const args = provider === 'youtube' ? { access_type: 'offline', prompt: 'consent select_account' }
+      : provider === 'twitch' && scope.includes('moderator:read:followers') ? { force_verify: 'true' } : {};
     if (!timeout.aborted) {
       await openBrowser(apiUrl(settings.authorize, {
         response_type: 'code', client_id: account.clientId, redirect_uri: redirect, state,
-        code_challenge: challenge, code_challenge_method: 'S256', scope: settings.scope, ...args
+        code_challenge: challenge, code_challenge_method: 'S256', scope, ...args
       }).href);
     }
     return { code: await result, verifier, redirect };
@@ -101,6 +103,47 @@ async function checkTwitch(account, signal) {
     { headers: { Authorization: `OAuth ${account.accessToken}` } }, signal);
   if (result.client_id !== account.clientId || !result.user_id || !result.login) throw new Error('Twitch did not identify a user account.');
   return result;
+}
+
+export async function connectTwitchChat(clientId, openBrowser, signal, readFollowers = false) {
+  if (!validTwitchClientId(clientId)) throw new Error('Invalid Twitch Client ID.');
+  const account = { clientId: clientId.trim() };
+  const scope = readFollowers ? 'chat:read moderator:read:followers' : 'chat:read';
+  const { code, verifier, redirect } = await receiveCode('twitch', account, openBrowser, signal, scope);
+  setTokens(account, await tokenRequest('twitch', account, {
+    grant_type: 'authorization_code', code, code_verifier: verifier, redirect_uri: redirect
+  }, signal));
+  const user = await checkTwitch(account, signal);
+  if (!user.scopes?.includes('chat:read')) throw new Error('Twitch chat read access was not granted.');
+  return { ...account, login: user.login, canReadFollowers: user.scopes?.includes('moderator:read:followers') };
+}
+
+export function validTwitchClientId(value) {
+  return typeof value === 'string' && /^[a-z0-9]{20,64}$/i.test(value.trim());
+}
+
+export async function validateTwitchChat(account, signal) {
+  let credentials = account;
+  if (account.expiresAt <= Date.now() + 60_000 && account.refreshToken) {
+    credentials = { ...account };
+    setTokens(credentials, await tokenRequest('twitch', credentials, {
+      grant_type: 'refresh_token', refresh_token: credentials.refreshToken
+    }, signal));
+  }
+  const user = await checkTwitch(credentials, signal);
+  if (user.login !== credentials.login || !user.scopes?.includes('chat:read')) {
+    throw Object.assign(new Error('Twitch chat authorization has changed.'), { status: 401 });
+  }
+  const canReadFollowers = user.scopes?.includes('moderator:read:followers');
+  return canReadFollowers === credentials.canReadFollowers ? credentials : { ...credentials, canReadFollowers };
+}
+
+export async function followsTwitchChannel(account, channelId, userId, signal) {
+  if (!account?.canReadFollowers || !/^\d+$/.test(channelId ?? '') || !/^\d+$/.test(userId ?? '')) return false;
+  const url = apiUrl('https://api.twitch.tv/helix/channels/followers', { broadcaster_id: channelId, user_id: userId });
+  const result = await authorized(url, account.accessToken, { 'Client-Id': account.clientId },
+    AbortSignal.any([signal, AbortSignal.timeout(2500)]));
+  return result.data?.some(item => item.user_id === userId) === true;
 }
 
 const youtubeApi = 'https://www.googleapis.com/youtube/v3';

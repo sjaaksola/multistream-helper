@@ -1,13 +1,18 @@
+import { finnishAlignment, finnishAppearance, translate } from './translations.mjs';
+import { setupTts } from './tts-settings.mjs';
+import { setupChat, setupChatAudio } from './chat-settings.mjs';
+import { platformIcon } from './platform-icons.mjs';
+import { setupChatOverlay } from './chat-overlay-editor.mjs';
+
 const desktop = window.viewerDesktop;
 const byId = id => document.getElementById(id);
 const platforms = {
-  twitch: { name: 'Twitch', fields: [['handle', 'Channel name']], help: 'Enter the public Twitch username. Viewer data is provided by IVR.' },
-  kick: { name: 'Kick', fields: [['handle', 'Channel name']], help: 'Enter the public channel name, as it appears in the Kick channel URL.' },
-  tiktok: { name: 'TikTok', fields: [['handle', 'Public username']], help: 'Enter the public account whose LIVE broadcasts you want to monitor.' },
-  youtube: { name: 'YouTube', fields: [['clientId', 'Desktop app Client ID'], ['clientSecret', 'Desktop app client secret', 'password']], help: 'Enable YouTube Data API v3 and create a Desktop app OAuth client in Google Cloud. The next step opens Google in your browser.' },
-  facebook: { name: 'Facebook', fields: [['pageId', 'Page ID'], ['pageToken', 'Page access token', 'password']], help: 'Enter a Facebook Page ID and a Page access token with permission to read that Page’s live videos.' }
+  twitch: { name: 'Twitch', fields: [['handle', 'channel']] },
+  kick: { name: 'Kick', fields: [['handle', 'channel']] },
+  tiktok: { name: 'TikTok', fields: [['handle', 'username']] },
+  youtube: { name: 'YouTube', fields: [['clientId', 'clientId'], ['clientSecret', 'clientSecret', 'password']] },
+  facebook: { name: 'Facebook', fields: [['pageId', 'pageId'], ['pageToken', 'pageToken', 'password']] }
 };
-const labels = { live: 'LIVE', offline: 'Offline', checking: 'Checking', unavailable: 'Unavailable', reconnect: 'Reconnect', disconnected: 'Disconnected' };
 const editor = byId('code');
 const dialog = byId('connection');
 const form = byId('connection-form');
@@ -16,7 +21,10 @@ const visualControls = new Map();
 let activePlatform;
 let connecting = false;
 let refreshing = false;
-let hasAccounts = false;
+let accounts = [];
+let general = { language: 'en', theme: 'dark' };
+let lastCheck;
+let checkFailed = false;
 let defaults;
 let design;
 let saved;
@@ -25,57 +33,77 @@ let language = 'visual';
 let overlayUrl;
 let previewTimer;
 let revision = 0;
+let localizeTts;
+let localizeChat;
+let updateChatServices;
+let dashboard;
+let localizeChatOverlay;
 
-function feedback(message) {
-  byId('feedback').textContent = message;
+function t(key, values) {
+  return translate(general.language, key, values);
 }
 
-function renderAccounts(accounts) {
-  hasAccounts = accounts.length > 0;
-  byId('update-status').disabled = refreshing || !hasAccounts;
-  byId('sample-preview').hidden = hasAccounts;
+function feedback(key) {
+  const status = byId('feedback');
+  status.dataset.i18n = key;
+  status.textContent = t(key);
+}
+
+function renderAccounts(next = accounts) {
+  accounts = next;
+  updateChatServices?.(accounts);
+  byId('update-status').disabled = refreshing || !accounts.length;
+  byId('sample-preview').hidden = accounts.length > 0;
+  byId('accounts-hidden').hidden = Object.values(dashboard).some(Boolean);
   for (const [platform, card] of buttons) {
+    card.element.hidden = !dashboard[platform];
     const account = accounts.find(item => item.platform === platform);
     const status = account?.status || 'disconnected';
-    const count = status === 'live' && account.viewers !== null ? ` · ${account.viewers.toLocaleString()} viewers` : '';
+    const count = status === 'live' && account.viewers !== null
+      ? ` · ${t(account.viewers === 1 ? 'viewer' : 'viewers', { count: account.viewers.toLocaleString(general.language) })}` : '';
     card.dot.className = `dot ${status}`;
-    card.label.textContent = labels[status] + count;
+    card.label.textContent = t(status) + count;
     card.handle.textContent = account?.label ?? '—';
     card.handle.title = account?.label ?? '';
-    card.connect.textContent = account ? (status === 'reconnect' ? 'Reconnect' : 'Change account') : `Connect to ${platforms[platform].name}`;
+    card.connect.textContent = t(account ? (status === 'reconnect' ? 'reconnect' : 'changeAccount') : 'connectTo', { platform: platforms[platform].name });
     card.remove.hidden = !account;
   }
 }
 
+function renderCheckStatus() {
+  const button = byId('update-status');
+  button.textContent = t(refreshing ? 'checking' : 'updateStatus');
+  button.disabled = refreshing || !accounts.length;
+  byId('status-feedback').textContent = checkFailed ? t('checkFailed')
+    : lastCheck ? t('checkedAt', { time: lastCheck.toLocaleTimeString(general.language) }) : '';
+}
+
 async function updateStatus() {
   refreshing = true;
-  const button = byId('update-status');
-  const status = byId('status-feedback');
-  button.disabled = true;
-  button.textContent = 'Checking…';
-  status.textContent = '';
+  checkFailed = false;
+  lastCheck = undefined;
+  renderCheckStatus();
   try {
     renderAccounts(await desktop.refreshAccounts());
-    status.textContent = `Checked at ${new Date().toLocaleTimeString()}`;
+    lastCheck = new Date();
   } catch {
-    status.textContent = 'Could not check the accounts.';
+    checkFailed = true;
   } finally {
     refreshing = false;
-    button.textContent = 'Update status';
-    button.disabled = !hasAccounts;
+    renderCheckStatus();
   }
 }
 
 function openConnection(platform) {
   activePlatform = platform;
-  const { name, fields, help } = platforms[platform];
-  byId('connection-title').textContent = `Connect to ${name}`;
-  byId('connection-help').textContent = help;
+  const { name, fields } = platforms[platform];
+  byId('connection-title').textContent = t('connectTo', { platform: name });
+  byId('connection-help').textContent = t(`${platform}Help`);
   byId('connection-status').textContent = '';
   byId('fields').replaceChildren(...fields.map(([key, title, type = 'text']) => {
     const label = document.createElement('label');
     const input = document.createElement('input');
-    label.textContent = title;
+    label.textContent = t(title);
     input.name = key;
     input.type = type;
     input.required = true;
@@ -92,11 +120,12 @@ function buildAccounts() {
   for (const [platform, details] of Object.entries(platforms)) {
     const card = document.createElement('article');
     card.className = 'account';
+    card.dataset.platform = platform;
     const title = document.createElement('div');
     title.className = 'account-title';
     const dot = document.createElement('span');
     dot.setAttribute('aria-hidden', 'true');
-    title.append(dot, details.name);
+    title.append(dot, platformIcon(platform), details.name);
     const handle = document.createElement('div');
     handle.className = 'account-label';
     const label = document.createElement('div');
@@ -107,13 +136,11 @@ function buildAccounts() {
     const remove = document.createElement('button');
     remove.type = 'button';
     remove.className = 'remove';
-    remove.textContent = 'Disconnect';
-    remove.setAttribute('aria-label', `Disconnect ${details.name}`);
     remove.addEventListener('click', async () => {
       try {
         await desktop.disconnect(platform);
       } catch {
-        feedback('Could not disconnect the account.');
+        feedback('disconnectFailed');
       }
     });
     const toggleLabel = document.createElement('label');
@@ -121,12 +148,13 @@ function buildAccounts() {
     const toggle = document.createElement('input');
     toggle.type = 'checkbox';
     toggle.checked = !display.hidden.includes(platform);
-    toggle.setAttribute('aria-label', `Show ${details.name} in OBS`);
     toggle.addEventListener('change', updateDisplay);
-    toggleLabel.append(toggle, 'Show in OBS');
+    const toggleText = document.createElement('span');
+    toggleText.dataset.i18n = 'showInObs';
+    toggleLabel.append(toggle, toggleText);
     card.append(title, handle, label, connect, remove, toggleLabel);
     container.append(card);
-    buttons.set(platform, { dot, label, handle, connect, remove, toggle });
+    buttons.set(platform, { element: card, dot, label, handle, connect, remove, toggle });
   }
 }
 
@@ -142,12 +170,12 @@ async function updateDisplay() {
   try {
     await desktop.saveDisplay(next);
     display = next;
-    feedback('Display settings saved.');
+    feedback('displaySaved');
     await preview();
   } catch {
     layout.value = display.layout;
     for (const [platform, card] of buttons) card.toggle.checked = !display.hidden.includes(platform);
-    feedback('Could not save the display settings.');
+    feedback('displayFailed');
   } finally {
     controls.forEach(control => { control.disabled = false; });
   }
@@ -160,7 +188,7 @@ function useTab(tab) {
   editor.hidden = visual;
   if (!visual) {
     editor.value = design[tab];
-    editor.setAttribute('aria-label', `${tab.toUpperCase()} source`);
+    editor.setAttribute('aria-label', t('source', { type: tab.toUpperCase() }));
   }
   for (const name of ['visual', 'html', 'css']) byId(`tab-${name}`).setAttribute('aria-pressed', String(name === tab));
 }
@@ -199,6 +227,14 @@ function buildAppearance(fields) {
       changeDesign(100);
     });
     visualControls.set(key, {
+      localize() {
+        title.textContent = general.language === 'fi' ? finnishAppearance[key] ?? field.label : field.label;
+        if (field.options && key === 'alignment') {
+          for (const option of control.options) {
+            option.textContent = general.language === 'fi' ? finnishAlignment[option.value] : field.options[option.value];
+          }
+        }
+      },
       sync() {
         control.value = design.appearance[key] ?? field.default;
         showValue();
@@ -223,7 +259,7 @@ async function preview() {
     await desktop.setPreview(design);
     if (revision === current) byId('preview').src = `${overlayUrl}preview?revision=${current}`;
   } catch {
-    feedback('Could not update the preview.');
+    feedback('previewFailed');
   }
 }
 
@@ -237,11 +273,117 @@ function changeDesign(wait = 350) {
   }
 }
 
+function applyGeneral() {
+  document.documentElement.lang = general.language;
+  document.documentElement.dataset.theme = general.theme;
+  for (const element of document.querySelectorAll('[data-i18n]')) {
+    element.textContent = t(element.dataset.i18n);
+  }
+  byId('preview').title = t('overlayPreview');
+  byId('customize-tabs').setAttribute('aria-label', t('customize'));
+  editor.setAttribute('aria-label', t('source', { type: language === 'css' ? 'CSS' : 'HTML' }));
+  for (const [platform, card] of buttons) {
+    const values = { platform: platforms[platform].name };
+    card.remove.textContent = t('disconnect');
+    card.remove.setAttribute('aria-label', t('disconnectPlatform', values));
+    card.toggle.setAttribute('aria-label', t('showPlatformInObs', values));
+  }
+  for (const control of visualControls.values()) control.localize();
+  renderAccounts();
+  renderCheckStatus();
+  localizeTts?.();
+  localizeChat?.();
+  localizeChatOverlay?.();
+}
+
+function setupGeneral() {
+  const settingsDialog = byId('settings');
+  const languageSelect = byId('app-language');
+  const themeSelect = byId('app-theme');
+  const startup = byId('open-at-login');
+  const updates = byId('check-updates');
+  const status = byId('settings-feedback');
+  const controls = [languageSelect, themeSelect, updates];
+  const syncValues = () => {
+    languageSelect.value = general.language;
+    themeSelect.value = general.theme;
+    updates.checked = general.checkUpdates;
+  };
+  syncValues();
+  startup.checked = general.openAtLogin;
+  startup.disabled = !general.startupSupported;
+  byId('startup-unavailable').hidden = general.startupSupported;
+  startup.addEventListener('change', async () => {
+    startup.disabled = true;
+    try {
+      await desktop.saveStartup(startup.checked);
+      general.openAtLogin = startup.checked;
+      status.textContent = t('settingsSaved');
+    } catch {
+      startup.checked = general.openAtLogin;
+      status.textContent = t('settingsFailed');
+    } finally {
+      startup.disabled = false;
+    }
+  });
+  const open = byId('open-settings');
+  const tablist = byId('settings-tabs');
+  const tabs = [...tablist.querySelectorAll('[role=tab]')];
+  function showTab(tab) {
+    for (const candidate of tabs) {
+      const selected = candidate === tab;
+      candidate.tabIndex = selected ? 0 : -1;
+      candidate.setAttribute('aria-selected', String(selected));
+      byId(candidate.getAttribute('aria-controls')).hidden = !selected;
+    }
+    tab.focus();
+  }
+  for (const tab of tabs) tab.addEventListener('click', () => showTab(tab));
+  tablist.addEventListener('keydown', event => {
+    const index = tabs.indexOf(event.target);
+    const positions = { ArrowLeft: (index + tabs.length - 1) % tabs.length,
+      ArrowRight: (index + 1) % tabs.length, Home: 0, End: tabs.length - 1 };
+    if (index < 0 || !Object.hasOwn(positions, event.key)) return;
+    event.preventDefault();
+    showTab(tabs[positions[event.key]]);
+  });
+  open.disabled = false;
+  open.addEventListener('click', () => {
+    status.textContent = '';
+    settingsDialog.showModal();
+    tablist.querySelector('[aria-selected=true]').focus();
+  });
+  byId('close-settings').addEventListener('click', () => settingsDialog.close());
+  for (const control of controls) {
+    control.addEventListener('change', async () => {
+      const next = { language: languageSelect.value, theme: themeSelect.value, checkUpdates: updates.checked };
+      const hadFocus = document.activeElement === control;
+      controls.forEach(select => { select.disabled = true; });
+      try {
+        await desktop.saveGeneral(next);
+        general = { ...general, ...next };
+        applyGeneral();
+        status.textContent = t('settingsSaved');
+      } catch {
+        syncValues();
+        status.textContent = t('settingsFailed');
+      } finally {
+        controls.forEach(select => { select.disabled = false; });
+        if (hadFocus && settingsDialog.open && document.activeElement === document.body) control.focus();
+      }
+    });
+  }
+}
+
 async function setup() {
   const state = await desktop.initialize();
-  byId('app-version').textContent = `v${state.version}`;
+  general = state.general;
+  accounts = state.accounts;
+  dashboard = state.dashboard;
+  byId('app-version').textContent = `v.${state.version}`;
   overlayUrl = state.url;
   byId('obs-url').value = overlayUrl;
+  byId('obs-reminder-url').textContent = overlayUrl;
   defaults = state.defaults;
   display = state.display;
   const layout = byId('layout');
@@ -251,13 +393,27 @@ async function setup() {
   design = { ...saved };
   buildAccounts();
   buildAppearance(state.appearanceFields);
-  renderAccounts(state.accounts);
-  desktop.onAccounts(renderAccounts);
+  const previewing = setupChatAudio(desktop);
+  localizeTts = setupTts(desktop, byId('settings'), state.voices, state.tts, state.ttsDefaults, t, previewing);
+  const chatSettings = setupChat(desktop, state.chat, t, openConnection, accounts, dashboard, (platform, visible) => {
+    dashboard[platform] = visible;
+    renderAccounts();
+  });
+  localizeChat = chatSettings.render;
+  updateChatServices = chatSettings.setAccounts;
+  localizeChatOverlay = setupChatOverlay(desktop, state.chatOverlay, overlayUrl, t);
   useTab('visual');
+  applyGeneral();
+  setupGeneral();
+  desktop.onAccounts(renderAccounts);
   await preview();
   byId('copy-url').addEventListener('click', async () => {
-    await desktop.copyUrl();
-    feedback('OBS URL copied.');
+    try {
+      await desktop.copyUrl();
+      feedback('urlCopied');
+    } catch {
+      feedback('urlCopyFailed');
+    }
   });
   byId('update-status').addEventListener('click', updateStatus);
   for (const tab of ['visual', 'html', 'css']) byId(`tab-${tab}`).addEventListener('click', () => useTab(tab));
@@ -271,20 +427,27 @@ async function setup() {
     editor.setRangeText('  ', editor.selectionStart, editor.selectionEnd, 'end');
     editor.dispatchEvent(new Event('input'));
   });
-  byId('reset').addEventListener('click', () => {
+  const resetConfirmation = byId('reset-confirmation');
+  const obsReminder = byId('obs-reminder');
+  byId('reset').addEventListener('click', () => resetConfirmation.showModal());
+  byId('reset-no').addEventListener('click', () => resetConfirmation.close());
+  byId('reset-yes').addEventListener('click', () => {
+    resetConfirmation.close();
     design = { ...defaults };
     syncAppearance();
     useTab(language);
     changeDesign();
   });
+  byId('obs-reminder-ok').addEventListener('click', () => obsReminder.close());
   byId('save').addEventListener('click', async () => {
     const submitted = { ...design };
     try {
       await desktop.saveDesign(submitted);
       saved = submitted;
-      feedback('Saved. Refresh the Browser Source in OBS to load the design.');
+      feedback('designSaved');
+      obsReminder.showModal();
     } catch {
-      feedback('Could not save the design.');
+      feedback('designFailed');
     } finally {
       updateSaveButton();
     }
@@ -309,18 +472,20 @@ form.addEventListener('submit', async event => {
   const submit = byId('submit-connection');
   const status = byId('connection-status');
   submit.disabled = true;
-  status.textContent = platforms[activePlatform].fields[0][0] === 'clientId'
-    ? 'Complete sign-in in your browser, then return here.'
-    : 'Connecting…';
+  status.textContent = t(activePlatform === 'youtube' ? 'browserSignIn' : 'connecting');
   try {
     await desktop.connect(activePlatform, Object.fromEntries(new FormData(form)));
     dialog.close();
   } catch (error) {
-    status.textContent = error.message.replace(/^.*?Error: /, '');
+    const detail = error.message.replace(/^.*?Error: /, '');
+    status.textContent = general.language === 'fi' ? `${t('connectionFailed')} ${detail}` : detail;
   } finally {
     connecting = false;
     submit.disabled = false;
   }
 });
 
-setup().catch(() => feedback('The desktop controls could not be loaded.'));
+setup().catch(error => {
+  console.error('Desktop setup failed', error);
+  feedback('controlsFailed');
+});

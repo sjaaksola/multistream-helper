@@ -3,50 +3,65 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; frame-src http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
-  <title>Multistream Viewers</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; media-src blob:; frame-src http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
+  <title>Multistream Helper</title>
   <link rel="stylesheet" href="style.css">
-  <script src="renderer.js" defer></script>
+  <script src="renderer.js" type="module"></script>
 </head>
 <body>
   <header class="top">
-    <h1>Multistream Viewers <span class="app-version"><span id="app-version"></span> (developer: djsanttu)</span></h1>
+    <h1>Multistream Helper <span class="app-version">by djsanttu <span aria-hidden="true">|</span> <span id="app-version"></span></span></h1>
     <div class="obs">
-      <label for="obs-url">OBS Browser Source</label>
+      <label for="obs-url" data-i18n="obsSource">OBS Browser Source</label>
       <input id="obs-url" readonly>
-      <button id="copy-url" type="button">Copy URL</button>
+      <button id="copy-url" type="button" data-i18n="copyUrl">Copy URL</button>
+      <button id="open-settings" type="button" data-i18n="settings" aria-haspopup="dialog" disabled>Settings</button>
     </div>
   </header>
   <main>
     <section aria-labelledby="accounts-title">
       <header class="section-header">
-        <h2 id="accounts-title">Accounts</h2>
+        <h2 id="accounts-title" data-i18n="accounts">Accounts</h2>
         <div class="actions">
+          <span id="tts-control-status" role="status"></span>
           <span id="status-feedback" role="status"></span>
-          <button type="button" id="update-status" disabled>Update status</button>
+          <button type="button" id="stop-tts" class="tts-stop" disabled>Stop TTS and clear queue</button>
+          <button type="button" id="update-status" data-i18n="updateStatus" disabled>Update status</button>
         </div>
       </header>
       <div id="accounts" class="accounts"></div>
+      <p id="accounts-hidden" data-i18n="accountsHidden" hidden>Choose which accounts to show in Settings → Streaming accounts.</p>
     </section>
-    <section class="customize" aria-labelledby="customize-title">
+    <div class="workspace">
+      <div id="workspace-tabs" class="workspace-tabs" role="tablist" aria-label="Overlays" aria-orientation="vertical">
+        <button id="workspace-viewers" type="button" role="tab" aria-selected="true" aria-controls="viewers-panel">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+          <span data-i18n="viewersTab">Viewers</span>
+        </button>
+        <button id="workspace-chat" type="button" role="tab" aria-selected="false" aria-controls="live-chat-panel" tabindex="-1">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5Z"/><path d="M8 9h8m-8 3h6"/></svg>
+          <span data-i18n="liveChatsTab">Live chats</span>
+        </button>
+      </div>
+    <section class="customize" id="viewers-panel" role="tabpanel" aria-labelledby="workspace-viewers">
       <header class="section-header">
-        <h2 id="customize-title">Customize</h2>
+        <h2 id="customize-title" data-i18n="customize">Customize</h2>
         <div class="actions">
-          <label class="layout" for="layout">Layout
+          <label class="layout" for="layout"><span data-i18n="layout">Layout</span>
             <select id="layout">
-              <option value="breakdown">Total + platform counts</option>
-              <option value="total">Total only</option>
-              <option value="platforms">Platforms only</option>
+              <option value="breakdown" data-i18n="layoutBreakdown">Total + platform counts</option>
+              <option value="total" data-i18n="layoutTotal">Total only</option>
+              <option value="platforms" data-i18n="layoutPlatforms">Platforms only</option>
             </select>
           </label>
-          <button type="button" id="reset">Load defaults</button>
-          <button type="button" id="save" class="primary" disabled>Save to OBS</button>
+          <button type="button" id="reset" data-i18n="loadDefaults">Load defaults</button>
+          <button type="button" id="save" data-i18n="saveToObs" class="primary" disabled>Save to OBS</button>
         </div>
       </header>
       <div class="work-area">
         <div class="editor">
-          <div class="tabs" role="group" aria-label="Customize view">
-            <button type="button" id="tab-visual" aria-pressed="true">Visual</button>
+          <div class="tabs" id="customize-tabs" role="group" aria-label="Customize">
+            <button type="button" id="tab-visual" data-i18n="visual" aria-pressed="true">Visual</button>
             <button type="button" id="tab-html" aria-pressed="false">HTML</button>
             <button type="button" id="tab-css" aria-pressed="false">CSS</button>
           </div>
@@ -54,7 +69,7 @@
           <textarea id="code" aria-label="HTML source" spellcheck="false" maxlength="200000" hidden></textarea>
         </div>
         <div class="preview">
-          <div class="preview-label">Live preview <span id="sample-preview" hidden>Sample counts</span></div>
+          <div class="preview-label"><span data-i18n="preview">Live preview</span> <span id="sample-preview" data-i18n="samples" hidden>Sample counts</span></div>
           <div class="canvas">
             <iframe id="preview" title="Overlay preview" sandbox="allow-scripts allow-same-origin"></iframe>
           </div>
@@ -62,6 +77,28 @@
       </div>
       <p id="feedback" role="status"></p>
     </section>
+    <section class="customize live-chat-panel" id="live-chat-panel" role="tabpanel" aria-labelledby="workspace-chat" hidden>
+      <header class="section-header">
+        <h2 data-i18n="liveChatsTab">Live chats</h2>
+        <div class="actions chat-obs-url">
+          <input id="chat-obs-url" readonly>
+          <button type="button" id="copy-chat-url" data-i18n="copyChatUrl">Copy chat URL</button>
+        </div>
+      </header>
+      <div class="work-area">
+        <div class="chat-customize">
+          <fieldset id="chat-sources"><legend data-i18n="chatSources">Chat sources</legend></fieldset>
+          <p class="chat-hint" data-i18n="chatSourcesHint">Shows messages from selected live channels. Twitch requires chat sign-in.</p>
+          <div class="chat-style-controls" id="chat-style"></div>
+        </div>
+        <div class="preview">
+          <div class="preview-label" data-i18n="preview">Live preview</div>
+          <div class="chat-canvas"><iframe id="chat-preview" title="Live chats" sandbox="allow-scripts allow-same-origin"></iframe></div>
+        </div>
+      </div>
+      <p id="chat-overlay-feedback" role="status"></p>
+    </section>
+    </div>
   </main>
   <dialog id="connection">
     <form id="connection-form">
@@ -70,10 +107,127 @@
       <div id="fields"></div>
       <p id="connection-status" role="status"></p>
       <div class="actions">
-        <button type="button" id="close-connection">Cancel</button>
-        <button type="submit" id="submit-connection" class="primary">Connect</button>
+        <button type="button" id="close-connection" data-i18n="cancel">Cancel</button>
+        <button type="submit" id="submit-connection" class="primary" data-i18n="connect">Connect</button>
       </div>
     </form>
+  </dialog>
+  <dialog id="reset-confirmation" aria-labelledby="reset-title" aria-describedby="reset-message">
+    <h2 id="reset-title" data-i18n="resetTitle">Are you sure you want to restore the default styles?</h2>
+    <p id="reset-message" data-i18n="resetMessage">This replaces your current HTML, CSS, and visual settings in the editor.</p>
+    <div class="actions">
+      <button type="button" id="reset-no" value="no" data-i18n="no" autofocus>No</button>
+      <button type="button" id="reset-yes" value="yes" data-i18n="yes">Yes</button>
+    </div>
+  </dialog>
+  <dialog id="obs-reminder" aria-labelledby="obs-reminder-title" aria-describedby="obs-reminder-message">
+    <h2 id="obs-reminder-title" data-i18n="obsReminderTitle">Refresh the OBS Browser Source</h2>
+    <p id="obs-reminder-message" data-i18n="obsReminderMessage">Open the source properties in OBS. Keep this address in the URL field, click Refresh cache of current page, then click OK.</p>
+    <p><code id="obs-reminder-url"></code></p>
+    <div class="actions">
+      <button type="button" id="obs-reminder-ok" class="primary" autofocus>OK</button>
+    </div>
+  </dialog>
+  <dialog id="settings" aria-labelledby="settings-title">
+    <h2 id="settings-title" data-i18n="settings">Settings</h2>
+    <div id="settings-tabs" class="settings-tabs" role="tablist" aria-label="Settings">
+      <button type="button" id="general-title" role="tab" aria-selected="true" aria-controls="general-panel" data-i18n="general">General</button>
+      <button type="button" id="streaming-title" role="tab" aria-selected="false" aria-controls="streaming-panel" tabindex="-1" data-i18n="streamingAccounts">Streaming accounts</button>
+      <button type="button" id="tts-title" role="tab" aria-selected="false" aria-controls="tts-panel" tabindex="-1">TTS</button>
+    </div>
+    <section id="general-panel" class="settings-section" role="tabpanel" aria-labelledby="general-title">
+      <label for="app-language"><span data-i18n="appLanguage">App language</span>
+        <select id="app-language" autofocus>
+          <option value="en" lang="en">English</option>
+          <option value="fi" lang="fi">Suomi</option>
+        </select>
+      </label>
+      <label for="app-theme"><span data-i18n="appTheme">App theme</span>
+        <select id="app-theme">
+          <option value="dark" data-i18n="dark">Dark</option>
+          <option value="light" data-i18n="light">Light</option>
+        </select>
+      </label>
+      <label class="settings-toggle" for="open-at-login">
+        <input id="open-at-login" type="checkbox">
+        <span data-i18n="openAtLogin">Launch when I sign in to Windows</span>
+      </label>
+      <p id="startup-unavailable" class="settings-note" data-i18n="startupUnavailable" hidden>Available in the packaged Windows app.</p>
+      <label class="settings-toggle" for="check-updates">
+        <input id="check-updates" type="checkbox">
+        <span data-i18n="checkUpdates">Check for updates at launch</span>
+      </label>
+      <p id="settings-feedback" role="status"></p>
+    </section>
+    <section id="streaming-panel" class="settings-section streaming-settings" role="tabpanel" aria-labelledby="streaming-title" hidden>
+      <p data-i18n="chatAccountHelp">Enable TTS on the account cards to read new messages while a channel is live.</p>
+      <div id="streaming-services" class="streaming-services"></div>
+      <dialog id="twitch-chat-setup" aria-labelledby="twitch-chat-setup-title">
+        <h2 id="twitch-chat-setup-title" data-i18n="twitchChatSetup">Twitch app setup</h2>
+        <label for="twitch-chat-client-id">
+          <span data-i18n="twitchChatClientId">Twitch Client ID</span>
+          <input id="twitch-chat-client-id" maxlength="64" type="text" autocomplete="off" spellcheck="false">
+        </label>
+        <p data-i18n="twitchChatHelp">Use a public Twitch app with the redirect URL http://localhost:8788/oauth/twitch. A client secret is unnecessary.</p>
+        <div class="actions">
+          <button type="button" id="twitch-setup-close" data-i18n="cancel">Cancel</button>
+          <button type="button" id="twitch-setup-sign-in" class="primary" data-i18n="twitchChatSignIn">Sign in to Twitch</button>
+        </div>
+      </dialog>
+    </section>
+    <section id="tts-panel" class="settings-section tts-section" role="tabpanel" aria-labelledby="tts-title" hidden>
+      <p data-i18n="ttsDescription">Piper generates speech on this computer. The voice and engine download on first use.</p>
+      <button id="browse-voices" type="button" data-i18n="browseVoices">Browse PiperHub</button>
+      <label for="tts-language"><span data-i18n="ttsLanguage">Voice language</span>
+        <select id="tts-language"></select>
+      </label>
+      <label for="tts-model"><span data-i18n="ttsModel">Voice model</span><select id="tts-model"></select></label>
+      <div id="tts-transfer" hidden>
+        <progress id="tts-progress" aria-label="Voice download"></progress>
+        <p id="tts-transfer-details"></p>
+      </div>
+      <label class="tts-slider" for="tts-speed">
+        <span data-i18n="ttsSpeed">Voice speed</span><output id="tts-speed-value" for="tts-speed"></output>
+        <input id="tts-speed" type="range" min="0.5" max="2" step="0.05" aria-describedby="tts-speed-help">
+      </label>
+      <p id="tts-speed-help" class="tts-help" data-i18n="ttsSpeedHelp">A lower value gives faster speech. 1 is normal speed.</p>
+      <label class="tts-slider" for="tts-noise">
+        <span data-i18n="ttsNoise">Noise</span><output id="tts-noise-value" for="tts-noise"></output>
+        <input id="tts-noise" type="range" min="0" max="1" step="0.001" aria-describedby="tts-noise-help">
+      </label>
+      <p id="tts-noise-help" class="tts-help" data-i18n="ttsNoiseHelp">Changes the variation in the generated voice.</p>
+      <label class="tts-slider" for="tts-volume">
+        <span data-i18n="ttsVolume">TTS volume</span><output id="tts-volume-value" for="tts-volume"></output>
+        <input id="tts-volume" type="range" min="0" max="100" step="1">
+      </label>
+      <button id="tts-reset" type="button" data-i18n="ttsReset">Reset to default</button>
+      <label class="tts-test-label" for="tts-text" data-i18n="ttsTest">Test the voice</label>
+      <div class="tts-test">
+        <input id="tts-text" maxlength="300" type="text">
+        <button id="tts-play" type="button" aria-label="Play voice test">▶</button>
+      </div>
+      <p id="tts-status" role="status"></p>
+      <label class="tts-test-label" for="chat-template" data-i18n="chatTemplate">Chat speech template</label>
+      <input id="chat-template" maxlength="200" type="text" spellcheck="false" aria-describedby="chat-template-variables chat-template-example">
+      <div id="chat-template-variables" class="chat-template-variables" role="group" aria-label="Insert placeholder"></div>
+      <p id="chat-template-example" class="tts-help"></p>
+      <p id="chat-template-feedback" class="tts-help" role="status"></p>
+      <div id="chat-audiences" role="group" aria-labelledby="chat-audiences-title">
+        <h3 id="chat-audiences-title" data-i18n="chatAudienceTitle">Who can use TTS?</h3>
+        <p data-i18n="chatAudienceHelp">Followers includes supporters and moderators. Supporters includes moderators. The channel owner is included with moderators.</p>
+      </div>
+    </section>
+    <div class="actions">
+      <button type="button" id="close-settings" data-i18n="close">Close</button>
+    </div>
+  </dialog>
+  <dialog id="tts-reset-confirmation" aria-labelledby="tts-reset-title" aria-describedby="tts-reset-message">
+    <h2 id="tts-reset-title" data-i18n="ttsResetTitle">Restore default TTS settings?</h2>
+    <p id="tts-reset-message" data-i18n="ttsResetMessage">This restores the default language, voice, speed, noise, and volume. Downloaded voices will stay on this computer.</p>
+    <div class="actions">
+      <button type="button" id="tts-reset-no" data-i18n="no" autofocus>No</button>
+      <button type="button" id="tts-reset-yes" data-i18n="yes">Yes</button>
+    </div>
   </dialog>
 </body>
 </html>
