@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; frame-src http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
+  <title>Multistream Viewers</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="renderer.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <h1>Multistream Viewers <span class="app-version"><span id="app-version"></span> (developer: djsanttu)</span></h1>
+    <div class="obs">
+      <label for="obs-url">OBS Browser Source</label>
+      <input id="obs-url" readonly>
+      <button id="copy-url" type="button">Copy URL</button>
+    </div>
+  </header>
+  <main>
+    <section aria-labelledby="accounts-title">
+      <header class="section-header">
+        <h2 id="accounts-title">Accounts</h2>
+        <div class="actions">
+          <span id="status-feedback" role="status"></span>
+          <button type="button" id="update-status" disabled>Update status</button>
+        </div>
+      </header>
+      <div id="accounts" class="accounts"></div>
+    </section>
+    <section class="customize" aria-labelledby="customize-title">
+      <header class="section-header">
+        <h2 id="customize-title">Customize</h2>
+        <div class="actions">
+          <label class="layout" for="layout">Layout
+            <select id="layout">
+              <option value="breakdown">Total + platform counts</option>
+              <option value="total">Total only</option>
+              <option value="platforms">Platforms only</option>
+            </select>
+          </label>
+          <button type="button" id="reset">Load defaults</button>
+          <button type="button" id="save" class="primary" disabled>Save to OBS</button>
+        </div>
+      </header>
+      <div class="work-area">
+        <div class="editor">
+          <div class="tabs" role="group" aria-label="Customize view">
+            <button type="button" id="tab-visual" aria-pressed="true">Visual</button>
+            <button type="button" id="tab-html" aria-pressed="false">HTML</button>
+            <button type="button" id="tab-css" aria-pressed="false">CSS</button>
+          </div>
+          <div id="appearance" class="appearance"></div>
+          <textarea id="code" aria-label="HTML source" spellcheck="false" maxlength="200000" hidden></textarea>
+        </div>
+        <div class="preview">
+          <div class="preview-label">Live preview <span id="sample-preview" hidden>Sample counts</span></div>
+          <div class="canvas">
+            <iframe id="preview" title="Overlay preview" sandbox="allow-scripts allow-same-origin"></iframe>
+          </div>
+        </div>
+      </div>
+      <p id="feedback" role="status"></p>
+    </section>
+  </main>
+  <dialog id="connection">
+    <form id="connection-form">
+      <h2 id="connection-title"></h2>
+      <p id="connection-help"></p>
+      <div id="fields"></div>
+      <p id="connection-status" role="status"></p>
+      <div class="actions">
+        <button type="button" id="close-connection">Cancel</button>
+        <button type="submit" id="submit-connection" class="primary">Connect</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

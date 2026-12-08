@@ -1,0 +1,54 @@
+/* Cako Zone Viewer Counter v1.0.0 */
+* { box-sizing: border-box; }
+
+body {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  margin: 0;
+  overflow: hidden;
+  background: transparent;
+  color: #f6f8fc;
+  font-family: "Segoe UI", sans-serif;
+}
+
+.viewer-widget {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: max-content;
+  padding: 6px;
+  border-radius: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.counter-main, .platform-list, .platform-chip {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.counter-main { gap: 8px; }
+.eye { width: 32px; height: 32px; color: #a8ff60; }
+#viewer-total { font-size: 56px; font-weight: 750; line-height: 1.1; }
+.platform-list { gap: 12px; padding-left: 14px; border-left: 1px solid #ffffff55; }
+[data-layout="platforms"] .platform-list { padding-left: 0; border-left: 0; }
+.platform-chip { gap: 5px; }
+.platform-logo { width: 32px; height: 32px; fill: var(--platform-color); }
+.platform-count { font-size: 24px; font-weight: 700; }
+#viewer-total, .platform-count {
+  position: relative;
+  top: -0.055em;
+  text-shadow: 0 1px 5px rgb(0 0 0 / 60%);
+}
+
+/* Align the visible digit heights with the icons' centers. */
+@supports (text-box: trim-both cap alphabetic) {
+  #viewer-total, .platform-count {
+    top: auto;
+    text-box: trim-both cap alphabetic;
+  }
+}
+.viewer-partial { color: #a9b5c5; font-size: 12px; }
+.viewer-widget [hidden] { display: none; }

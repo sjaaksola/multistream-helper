@@ -1,0 +1,40 @@
+{
+  "name": "multistream-viewers",
+  "version": "1.2.3",
+  "description": "Windows multistream viewer counter and OBS overlay editor",
+  "main": "desktop/main.mjs",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node viewer-server.mjs",
+    "desktop": "electron .",
+    "build:win": "electron-builder --win portable --x64 --publish never",
+    "build:installer": "electron-builder --win nsis --x64 --publish never"
+  },
+  "dependencies": {
+    "tiktok-live-connector": "2.5.0"
+  },
+  "devDependencies": {
+    "electron": "45.6.1",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "local.multistream.viewers",
+    "productName": "Multistream Viewers",
+    "artifactName": "Multistream-Viewers-${version}-Windows-x64.${ext}",
+    "files": ["desktop/**/*", "overlay-server.mjs", "appearance.mjs", "public-viewers.mjs", "tiktok-viewers.mjs", "contaner-html.html", "container-css.css", "container-js.js", "package.json"],
+    "win": { "icon": "desktop/app.ico", "signExecutable": false },
+    "nsis": {
+      "artifactName": "Multistream-Viewers-${version}-Setup-Windows-x64.${ext}",
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": false,
+      "differentialPackage": false
+    },
+    "npmRebuild": false
+  }
+}
