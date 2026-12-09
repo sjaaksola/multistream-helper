@@ -149,13 +149,14 @@ To capture the audio in OBS, add **Application Audio Capture (BETA)** and select
 
 ## Roadmap
 
-- [x] Add English and Finnish and a Dark / Light setting under General.
-- [ ] Add in-app update downloads and verify notifications against the public release feed.
+- [ ] Add automatic updates for the Windows Setup edition with package authenticity verification and relaunch.
+- [ ] Verify OBS application audio capture with a public Windows build.
 - [ ] Add a screenshot of the OBS Browser Source properties.
 - [ ] Explore optional ElevenLabs API support for more natural-sounding chat TTS voices. A paid plan may be required. [ElevenLabs API plans](https://elevenlabs.io/pricing/api)
+- [ ] Evaluate YouTube and Facebook chat support.
 - [ ] Explore a native OBS Studio plugin version when development time allows.
 
-See the v1.3.0 plans in [English](NEXT-STEPS-en.md) or [Finnish](NEXT-STEPS-fi.md).
+See the release checklist and remaining verification tasks in [English](NEXT-STEPS-en.md) or [Finnish](NEXT-STEPS-fi.md). Shipped features are listed in the [changelog](CHANGELOG.md).
 
 ## Credits
 

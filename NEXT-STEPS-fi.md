@@ -1,4 +1,4 @@
-# Multistream Helper 1.3.0
+# Multistream Helperin julkaisulista ja seuraavat vaiheet
 
 [English](NEXT-STEPS-en.md)
 
@@ -8,12 +8,12 @@
 - [x] Vaihda GitHub-repon nimeksi `multistream-helper` ja päivitä `origin` sekä julkaisulinkki. Päivitysrajapinta käyttää repon tunnistetta.
 - [ ] Tarkista tilit, tyylit ja OBS-osoite asennetun ja portable-version päivityksen jälkeen.
 - [x] Hanki Cako Zonelta lupa julkaista muokattu katsojalaskuri MIT-lisenssillä ja sisällyttää se ilmaisiin Windows-paketteihin. Säilytä README:ssä tekijämaininta sekä linkit alkuperäiseen laskuriin ja YouTube-kanavaan.
-- [ ] Varmista ennen repon avaamista julkiseksi, etteivät Git-historia tai julkaisupaketit sisällä tunnuksia, paikallisia asetuksia tai `.env`-tiedostoa ja että Windows-paketeissa on mukana lisenssi.
-- [ ] Julkaise Windows-asennusohjelma ja portable-versio GitHub Releasesissä. Kirjaa käyttäjille näkyvät muutokset englanniksi [changelogiin](CHANGELOG.md) tunnisteilla `NEW`, `CHANGED`, `FIX`, `REMOVED` ja `DOCS`. Käytä version merkintöjä myös GitHubin julkaisutekstissä.
+- [x] Tarkista Git-historia ja pakatut tiedostot tunnusten, paikallisten asetusten ja `.env`-tiedoston varalta. Varmista, että Windows-paketeissa on mukana lisenssi.
+- [x] Avaa repo julkiseksi MIT-lisenssillä ja julkaise Windows-asennusohjelma sekä portable-versio. Lisää englanninkieliset [muutoslokin](CHANGELOG.md) merkinnät [1.3.0-julkaisutietoihin](https://github.com/sjaaksola/multistream-helper/releases/tag/v1.3.0).
 - [x] Tarkista sovellusta avattaessa, onko GitHub Releasesissä uudempi julkinen vakaa versio. Näytä löydetty versionumero ja tarjoa linkki lataussivulle.
 - [ ] Asennettu versio lataa ja tarkistaa uuden asennuspaketin. Sen jälkeen sovellus sulkeutuu, asentaa päivityksen ja käynnistyy uudelleen. Valmistele päivitysmetadata ja paketin aitouden tarkistus.
 - [x] Lataa portable-versiolle vastaava Windows x64 -paketti ja tarkista koko sekä SHA-256 GitHubin julkaisutiedoista. Käyttäjä avaa uuden `.exe`-tiedoston itse.
-- [ ] Varmista portable-päivityksen lataus oikealla julkisella GitHub-julkaisulla.
+- [x] Varmista, että sovelluksen päivityskoodi lataa julkisen 1.3.0-portable-version ja tarkistaa tiedoston koon ja SHA-256-tarkisteen.
 
 ## Käyttöliittymä ja OBS
 
@@ -26,7 +26,6 @@
 ## Asetukset
 
 - [x] Lisää **General**-asetukset, jotka tallentuvat automaattisesti.
-- [x] Lisää **General**-asetusten alle **TTS (Teksti puheeksi)**.
 - [x] Näytä **Yleiset**, **Striimaustilit** ja **TTS** asetusikkunan omina välilehtinä.
 - [x] Säilytä portable-version Piper-puhemoottori ja äänimallit `.exe`-tiedoston vieressä.
 - [x] Siirrä portable-version tyylit, julkiset kanavanimet ja tavalliset asetukset `.exe`-tiedoston viereen. Säilytä tunnukset ja salaiset avaimet salattuina Windows-käyttäjän tiedoissa.
@@ -43,10 +42,10 @@
 - [x] Lisää Twitch-kirjautuminen selaimessa ja näytä kirjautumisen tila. Käytä Kickin ja TikTokin julkisia chatyhteyksiä.
 - [x] Lisää palvelukuvakkeet ja yhdistämispainikkeet. Tue julkisen Twitch Client ID:n määrittämistä buildiin yhden painikkeen selainvaltuutusta varten.
 - [x] Rekisteröi ja määritä Multistream Helperin julkinen Twitch Client ID.
-- [ ] Viimeistele Twitchin selainvaltuutus kirjautuneena ja varmista livechat paketoidussa buildissa.
+- [x] Varmista selainkirjautuminen, katsojalukujen päivittyminen ja chatin lukeminen oikeassa livessä kehitysversiolla.
 - [ ] Arvioi YouTube-chatin API-avain tai Google-valtuutus sekä Facebook-sivun kommenttien Meta-valtuutus ennen niiden TTS-valintojen lisäämistä.
 - [x] Lisää tuettujen alustojen tilikortteihin **TTS**-valinta OBS-näyttövalinnan rinnalle. Harmaannuta valinta, kun kanava tai kirjautuminen puuttuu, ja kerro syy ohjetekstillä.
-- [ ] Testaa Twitchin kirjautuminen ja TikTokin chat oikeissa liveissä. Varmista OBS:n sovellusäänen kaappaus Windowsissa.
+- [ ] Tarkista Twitchin ja TikTokin livechat julkisilla Windows-paketeilla ja varmista OBS:n sovellusäänen kaappaus.
 
 ### TTS (Text-to-Speech)
 
@@ -61,6 +60,7 @@
 
 ## Dokumentaatio
 
-- [ ] Täydennä lähdekoodin dokumentaatiota palvelimesta, alustojen tiedonhausta, ulkoasun tallennuksesta sekä julkaisuista ja päivityksistä.
-- [ ] Päivitä README:n Windows-, OBS-, editori- ja päivitysohjeet. Ota valmiista 1.3.0-versiosta uudet kuvakaappaukset pääikkunasta, editorista ja OBS Browser Source -asetuksista.
+- [x] Dokumentoi palvelin, alustojen tiedonhaku, ulkoasun tallennus ja päivitykset README:ssä. Täydennä englanninkielisiä lähdekoodikommentteja.
+- [x] Päivitä README:n Windows-, OBS-, editori- ja päivitysohjeet. Lisää kuvakaappaukset pääikkunasta, editorista, livechatista ja TTS-asetuksista.
+- [ ] Lisää kuvakaappaus OBS Browser Source -asetuksista.
 - [ ] Myöhemmin, kun aikaa riittää, selvitä natiivin OBS Studio -pluginin toteutus.

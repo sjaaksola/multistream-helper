@@ -1,4 +1,4 @@
-# Multistream Helper 1.3.0
+# Multistream Helper release checklist and next steps
 
 [Suomi](NEXT-STEPS-fi.md)
 
@@ -8,12 +8,12 @@
 - [x] Rename the GitHub repository to `multistream-helper` and update `origin` and the release link. The update API uses the repository ID.
 - [ ] Verify accounts, styles, and the OBS URL after upgrading the installed and portable builds.
 - [x] Obtain Cako Zone's permission to publish the adapted viewer counter under MIT and include it in the free Windows packages. Keep credit and links to the original counter and YouTube channel in the README.
-- [ ] Before making the repository public, check that Git history and release packages exclude credentials, local settings, and `.env`, and that the Windows packages include the license.
-- [ ] Publish the Windows installer and portable build on GitHub Releases. Record user-facing changes in English in the [changelog](CHANGELOG.md) using `NEW`, `CHANGED`, `FIX`, `REMOVED`, and `DOCS`. Use the version's entries in the GitHub release notes.
+- [x] Review Git history and packaged files for credentials, local settings, and `.env`. Verify that the Windows packages include the license.
+- [x] Make the repository public under MIT and publish the Windows installer and portable build with the English [changelog](CHANGELOG.md) entries in the [1.3.0 release notes](https://github.com/sjaaksola/multistream-helper/releases/tag/v1.3.0).
 - [x] Check for a newer stable public GitHub Release when the app opens. Show the version found and offer to open its download page.
 - [ ] For installed copies, download and verify the new installer, close the app, install the update, and relaunch. Prepare update metadata and verify the package's authenticity.
 - [x] For portable copies, download the matching Windows x64 build and verify its size and SHA-256 against GitHub release metadata. The user opens the new `.exe` manually.
-- [ ] Verify the portable download with a real public GitHub release.
+- [x] Verify that the app's update code downloads the public 1.3.0 portable build and checks its size and SHA-256.
 
 ## Interface and OBS
 
@@ -26,7 +26,6 @@
 ## Settings
 
 - [x] Add **General** settings with automatic saving.
-- [x] Add **TTS (Text-to-Speech)** below **General**.
 - [x] Put **General**, **Streaming accounts**, and **TTS** in separate settings tabs.
 - [x] Store the portable Piper engine and voice models beside the `.exe`.
 - [x] Store portable styles, public channel names, and ordinary settings beside the `.exe`. Keep credentials and secrets encrypted under the Windows user profile.
@@ -43,10 +42,10 @@
 - [x] Add Twitch browser authorization and sign-in status. Use public chat connections for Kick and TikTok.
 - [x] Add service icons and connection shortcuts. Support build-time configuration of a public Twitch Client ID for one-button browser authorization.
 - [x] Register and configure Multistream Helper's public Twitch Client ID.
-- [ ] Complete signed-in Twitch browser authorization and verify live chat in a packaged build.
+- [x] Verify browser sign-in, viewer updates, and chat speech with a live broadcast in a development build.
 - [ ] Evaluate YouTube chat with an API key or Google OAuth and Facebook Page comments with Meta authorization before enabling their TTS switches.
 - [x] Add a **TTS** checkbox on each supported Accounts card, independent of **Show in OBS**. Disable it until the channel and required sign-in are available, with a tooltip explaining why.
-- [ ] Verify authorized Twitch and TikTok chat against real live broadcasts and confirm OBS application audio capture on Windows.
+- [ ] Recheck Twitch and TikTok live chat in the public Windows builds and confirm OBS application audio capture.
 
 ### TTS (Text-to-Speech)
 
@@ -61,6 +60,7 @@
 
 ## Documentation
 
-- [ ] Expand source documentation for the server, platform data, saving styles, releases, and updates.
-- [ ] Update the README's Windows, OBS, editor, and update instructions. Capture new screenshots of the main window, editor, and OBS Browser Source settings once 1.3.0 is ready.
+- [x] Document the server, platform data, saving styles, and updates in the README and expand English source comments.
+- [x] Update the README's Windows, OBS, editor, and update instructions. Add screenshots of the main window, editor, live chat, and TTS settings.
+- [ ] Add a screenshot of the OBS Browser Source properties.
 - [ ] Explore a native OBS Studio plugin when development time allows.
