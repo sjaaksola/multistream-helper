@@ -1,5 +1,6 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
+// Give the renderer named operations without exposing the underlying IPC interface.
 contextBridge.exposeInMainWorld('viewerDesktop', {
   initialize: () => ipcRenderer.invoke('desktop:init'),
   setDashboardVisibility: (platform, visible) => ipcRenderer.invoke('dashboard:visibility', platform, visible),

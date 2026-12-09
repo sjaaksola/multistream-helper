@@ -136,6 +136,7 @@ async function refresh(name, provider) {
 const { url } = await startOverlay({
   port,
   getSnapshot() {
+    // Return cached counts immediately. An OBS request starts any polls that are due.
     const snapshot = {};
     for (const [name, provider] of providers) {
       if (!provider.pending && Date.now() >= provider.nextPoll) void refresh(name, provider);

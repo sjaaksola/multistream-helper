@@ -21,6 +21,11 @@ function spokenName(value) {
   return /\p{L}/u.test(plain) ? [...plain].slice(0, 60).join('') : '';
 }
 
+/**
+ * Turn a chat message into speech text using the user's template. When a
+ * name placeholder has no readable name, use the message text on its own.
+ * Return an empty string when there is no message to speak.
+ */
 export function formatChatSpeech(template, platform, { username, nickname, comment }) {
   const text = clean(comment);
   if (!text) return '';

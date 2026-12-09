@@ -42,6 +42,10 @@ function setTokens(account, result) {
   account.expiresAt = Date.now() + Number(result.expires_in || 3600) * 1000;
 }
 
+/**
+ * Open sign-in in the user's browser and wait for the local OAuth callback.
+ * Return the authorization code, verifier, and redirect URL for the token exchange.
+ */
 async function receiveCode(provider, account, openBrowser, signal, scope = oauth[provider].scope) {
   const settings = oauth[provider];
   // Bind the browser callback and token exchange to this authorization attempt.

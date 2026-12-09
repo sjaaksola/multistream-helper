@@ -8,8 +8,12 @@ const repositoryId = '1488358417';
 const releasePath = /^\/sjaaksola\/(multistream-viewers|multistream-helper)\/releases\/tag\/v?\d+\.\d+\.\d+$/;
 const cdnHosts = new Set(['release-assets.githubusercontent.com', 'objects.githubusercontent.com']);
 
-/** GitHub's numeric repository ID keeps this endpoint stable through a rename. */
+/**
+ * Look for a newer stable release. The portable asset is optional, so callers
+ * can still link to the release page when a verified download is unavailable.
+ */
 export async function findUpdate(currentVersion, request = fetch) {
+  // The numeric repository ID keeps this endpoint stable through a rename.
   const response = await request(`https://api.github.com/repositories/${repositoryId}/releases/latest`, {
     headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'Multistream-Helper' },
     signal: AbortSignal.timeout(6000)
@@ -36,7 +40,7 @@ export async function findUpdate(currentVersion, request = fetch) {
   return { version, url: url.href, portable: asset ? { name, url: assetUrl, size: asset.size, digest: asset.digest } : null };
 }
 
-/** Verify the release asset before making the versioned executable available. */
+/** Match the downloaded bytes to GitHub's release metadata before exposing the new executable. */
 export async function downloadPortable(asset, folder, progress, request = fetch) {
   const signal = AbortSignal.timeout(300_000);
   let url = new URL(asset.url);

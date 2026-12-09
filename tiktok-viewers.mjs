@@ -2,6 +2,7 @@ import { TikTokLiveConnection } from 'tiktok-live-connector';
 
 export function createTikTokReader(username) {
   const connection = new TikTokLiveConnection(username, {});
+  // Reuse the room ID during a live session. Rediscover it when the room closes or a poll fails.
   let roomId;
   return async () => {
     try {

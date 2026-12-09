@@ -28,6 +28,11 @@ export function viewerPollInterval(platform) {
   return platform === 'twitch' ? 10_000 : 20_000;
 }
 
+/**
+ * Create a polling function for a public channel, without an OAuth account.
+ * The poll reports live status separately from the viewer count so callers can
+ * distinguish a confirmed offline stream from an unavailable response.
+ */
 export function createPublicReader(platform, handle) {
   const channel = publicChannel(platform, handle).handle;
   if (platform === 'tiktok') return createTikTokReader(channel);

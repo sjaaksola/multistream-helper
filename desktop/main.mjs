@@ -119,6 +119,7 @@ function chatSnapshot() {
       .map(({ channel, ...message }) => message) };
 }
 
+/** Share one chat connection per platform between the OBS overlay and speech. */
 function syncChat() {
   for (const platform of Object.keys(chatPlatforms)) {
     const reader = readers.get(platform);
@@ -193,6 +194,7 @@ async function speakChat(platform, data, signal, received) {
   if (!text || settings.tts.volume === 0) return;
   const audio = await runVoiceOperation(report => synthesizeSpeech(voiceCache, settings.tts, text, report, signal));
   if (signal.aborted || window.isDestroyed() || Date.now() - received > 45_000) return;
+  // Match the renderer's playback completion to this clip so the speech queue stays sequential.
   const { promise, resolve } = Promise.withResolvers();
   const id = randomUUID();
   chatPlayback = { id, resolve };
@@ -221,6 +223,7 @@ function addReader(platform, account) {
 }
 
 function refresh(platform, entry) {
+  // Share an active poll with Update status and discard notifications from replaced accounts.
   if (entry.pending) return entry.pending;
   entry.nextRefresh = Date.now() + viewerPollInterval(platform);
   entry.pending = readStatus(entry).finally(() => {
@@ -282,6 +285,7 @@ function upgradeDesign(design) {
 }
 
 function handle(channel, action) {
+  // The trusted main frame owns desktop commands. Preview frames only need the overlay server.
   ipcMain.handle(channel, (event, ...args) => {
     if (event.sender !== window?.webContents || event.senderFrame !== window.webContents.mainFrame) {
       throw new Error('Unexpected request.');

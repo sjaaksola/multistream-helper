@@ -23,14 +23,19 @@ export async function overlayDefaults() {
   return { html, css, appearance: {} };
 }
 
+/**
+ * Start the local server for OBS Browser Sources. The desktop supplies design
+ * and chat callbacks, while the standalone viewer server only supplies counts.
+ * The returned URL contains the actual listening port, including when port is 0.
+ */
 export function startOverlay({ port, getSnapshot, getDesign, getDisplay, getChat }) {
-  // Both Browser Sources listen on loopback. OBS and the desktop preview use the same saved data.
   const host = '127.0.0.1';
   const server = createServer(async (request, response) => {
     response.setHeader('Cache-Control', 'no-store');
     response.setHeader('X-Content-Type-Options', 'nosniff');
     response.setHeader('Content-Security-Policy', "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'");
     const activePort = server.address().port;
+    // Validate Host as well as binding to loopback to defend against DNS rebinding.
     if (request.headers.host !== `${host}:${activePort}` && request.headers.host !== `localhost:${activePort}`) {
       response.writeHead(400).end();
       return;
@@ -79,6 +84,7 @@ export function startOverlay({ port, getSnapshot, getDesign, getDisplay, getChat
         return;
       }
       const isStylesheet = file === 'container-css.css';
+      // The draft has its own stylesheet URL so Customize can preview unsaved changes.
       const design = getDesign?.(isPreview || (isStylesheet && url.searchParams.has('preview')));
       let content = !design || file === 'container-js.js'
         ? await readFile(new URL(file, import.meta.url), 'utf8')

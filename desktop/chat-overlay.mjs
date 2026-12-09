@@ -42,6 +42,7 @@ function render(snapshot) {
     .map(message => ({ ...message, comment: displayText(message.comment, style.showEmojis) }))
     .filter(message => message.comment).slice(-style.maxMessages);
   if (newestFirst) visible.reverse();
+  // Build rows with text nodes so chat content is displayed literally.
   const rows = visible.map(message => {
     const row = document.createElement('div');
     row.className = 'message';
@@ -68,6 +69,7 @@ function render(snapshot) {
   empty.hidden = !preview || rows.length > 0;
   empty.textContent = language === 'fi' ? 'Odotetaan viestejä livekanavilta…' : 'Waiting for messages from live channels…';
   if (visible.length) {
+    // A row can expire between polls even when the server response stays the same.
     const expires = Math.min(...visible.map(message => message.time + duration));
     expiryTimer = setTimeout(() => render(snapshot), Math.max(1, expires - Date.now()));
   }

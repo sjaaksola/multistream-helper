@@ -7,7 +7,8 @@
 - [x] Vaihda sovelluksen ja pakettien nimeksi **Multistream Helper** ja säilytä nykyinen Windows-profiili.
 - [x] Vaihda GitHub-repon nimeksi `multistream-helper` ja päivitä `origin` sekä julkaisulinkki. Päivitysrajapinta käyttää repon tunnistetta.
 - [ ] Tarkista tilit, tyylit ja OBS-osoite asennetun ja portable-version päivityksen jälkeen.
-- [ ] Tarkista alkuperäisen koodin lisenssi ja tekijämerkinnät ennen repon avaamista julkiseksi. Pidä `.env`, tunnukset ja paikalliset asetukset erillään lähdekoodista ja julkaisupaketeista.
+- [x] Hanki Cako Zonelta lupa julkaista muokattu katsojalaskuri MIT-lisenssillä ja sisällyttää se ilmaisiin Windows-paketteihin. Säilytä README:ssä tekijämaininta sekä linkit alkuperäiseen laskuriin ja YouTube-kanavaan.
+- [ ] Varmista ennen repon avaamista julkiseksi, etteivät Git-historia tai julkaisupaketit sisällä tunnuksia, paikallisia asetuksia tai `.env`-tiedostoa ja että Windows-paketeissa on mukana lisenssi.
 - [ ] Julkaise Windows-asennusohjelma ja portable-versio GitHub Releasesissä. Kirjaa käyttäjille näkyvät muutokset englanniksi [changelogiin](CHANGELOG.md) tunnisteilla `NEW`, `CHANGED`, `FIX`, `REMOVED` ja `DOCS`. Käytä version merkintöjä myös GitHubin julkaisutekstissä.
 - [x] Tarkista sovellusta avattaessa, onko GitHub Releasesissä uudempi julkinen vakaa versio. Näytä löydetty versionumero ja tarjoa linkki lataussivulle.
 - [ ] Asennettu versio lataa ja tarkistaa uuden asennuspaketin. Sen jälkeen sovellus sulkeutuu, asentaa päivityksen ja käynnistyy uudelleen. Valmistele päivitysmetadata ja paketin aitouden tarkistus.
@@ -56,6 +57,7 @@
 - [x] Lisää säätimet puhenopeudelle (`length_scale`, pienempi arvo tarkoittaa nopeampaa puhetta) ja äänen vaihtelulle (`noise_scale`, käytä lähtöarvona mallin oletusta).
 - [x] Lisää yksirivinen kenttä testitekstille ja pyöreä valkoinen toistopainike, jossa on musta kolmio. Lue teksti nykyisellä äänellä ja säädöillä.
 - [x] Dokumentoi, miten TTS-äänen voi lisätä OBS Studioon.
+- [ ] Selvitä valinnaisen ElevenLabs API -tuen lisäämistä Piperin rinnalle, jotta chatviestit voi lukea luonnollisemman kuuloisilla TTS-äänillä. Tarkista ilmaistason käyttörajat ja se, vaatiiko aiottu käyttö maksullisen tilauksen. [ElevenLabsin API-tilaukset](https://elevenlabs.io/pricing/api)
 
 ## Dokumentaatio
 

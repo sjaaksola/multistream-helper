@@ -8,6 +8,7 @@ Labels: **NEW** for new features, **CHANGED** for changes to existing behavior, 
 
 ## 1.3.0
 
+- **DOCS** Added the MIT license to the source and Windows packages, documented the original viewer counter credit, and expanded the English source comments.
 - **NEW** Added an optional Windows Setup step that installs the Microsoft Visual C++ x64 runtime for Piper when the runtime is missing.
 - **FIX** Preserved placeholders in the default chat speech template when localizing the settings.
 - **DOCS** Updated Windows release requirements, OBS and TTS instructions, and screenshots.

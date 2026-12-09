@@ -20,6 +20,7 @@ export const chatStyleFields = {
   padding: { default: 12, min: 0, max: 64, unit: 'px', backgroundOnly: true }
 };
 
+/** Apply defaults to missing or invalid chat settings, including preferences saved by older versions. */
 export function normalizeChatOverlay(value) {
   const platforms = Object.keys(chatPlatforms);
   const sources = Array.isArray(value?.sources) ? platforms.filter(platform => value.sources.includes(platform)) : platforms;

@@ -6,6 +6,7 @@
   },
   "description": "Windows multistream viewer counter and OBS overlay editor",
   "main": "desktop/main.mjs",
+  "license": "MIT",
   "private": true,
   "engines": {
     "node": ">=22"
@@ -28,6 +29,7 @@
     "productName": "Multistream Helper",
     "artifactName": "Multistream-Helper-${version}-Windows-x64.${ext}",
     "files": ["desktop/**/*", "overlay-server.mjs", "appearance.mjs", "public-viewers.mjs", "tiktok-viewers.mjs", "contaner-html.html", "container-css.css", "container-js.js", "package.json"],
+    "extraResources": [{ "from": "LICENSE", "to": "LICENSE" }],
     "win": { "icon": "desktop/app.ico", "signExecutable": false },
     "nsis": {
       "include": "build/installer.nsh",

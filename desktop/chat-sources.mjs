@@ -113,6 +113,7 @@ export async function listenKickChat(channel, signal, online, message) {
 
 export async function listenTikTokChat(channel, signal, online, message) {
   signal.throwIfAborted();
+  // Skip the initial chat backlog so starting TTS does not read old messages.
   const connection = new TikTokLiveConnection(channel, { processInitialData: false });
   let connected = false;
   const { promise, resolve } = Promise.withResolvers();

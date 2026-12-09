@@ -257,6 +257,7 @@ async function preview() {
   const current = ++revision;
   try {
     await desktop.setPreview(design);
+    // A late response must not reload the preview for an older edit.
     if (revision === current) byId('preview').src = `${overlayUrl}preview?revision=${current}`;
   } catch {
     feedback('previewFailed');

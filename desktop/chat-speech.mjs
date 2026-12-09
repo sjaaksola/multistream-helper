@@ -8,7 +8,7 @@ export function allowsChatSpeech(audience, roles) {
     || (audience === 'followers' && roles?.follower === true);
 }
 
-/** Hold a short in-memory FIFO and keep one connection per enabled live channel. */
+/** Keep one connection per enabled live channel and play eligible messages in arrival order. */
 export function createChatSpeech({ connect, speak, changed, accepts = () => true, onMessage = () => {} }) {
   const sessions = new Map();
   const outgoing = [];
@@ -23,6 +23,7 @@ export function createChatSpeech({ connect, speak, changed, accepts = () => true
     try {
       while (!paused && outgoing.length) {
         const { session, data, received } = outgoing.shift();
+        // A message may expire or lose eligibility while it waits for playback.
         if (session.signal.aborted || Date.now() - received > 45_000 || !accepts(session.platform, data)) continue;
         playback = new AbortController();
         speakingPlatform = session.platform;
@@ -58,6 +59,7 @@ export function createChatSpeech({ connect, speak, changed, accepts = () => true
             if (seen.size > 256) seen.delete(seen.values().next().value);
           }
           const received = Date.now();
+          // Display chat independently of the speech pause and audience filters.
           onMessage(session.platform, data, received);
           if (paused || !accepts(session.platform, data)) return;
           if (outgoing.length >= 8) outgoing.shift();

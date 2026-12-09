@@ -11,6 +11,7 @@ async function readOptional(path, decode) {
 }
 
 async function writeAtomic(path, data) {
+  // Replace the previous file only after the new contents have been written.
   await mkdir(dirname(path), { recursive: true });
   const pending = `${path}.tmp`;
   await writeFile(pending, data, { mode: 0o600 });
@@ -48,6 +49,11 @@ function credentials(settings) {
   return { accounts, twitchChat: settings.twitchChat };
 }
 
+/**
+ * Open the settings store for the installed or portable app. In portable mode,
+ * preferences travel with the executable and credentials stay encrypted in
+ * the Windows profile. The caller supplies the encryption functions.
+ */
 export function createSettingsStorage({ profile, portable, encrypt, decrypt }) {
   const legacy = join(profile, 'settings.enc');
   const local = portable && join(portable, 'settings.json');
@@ -80,6 +86,7 @@ export function createSettingsStorage({ profile, portable, encrypt, decrypt }) {
     save(settings) {
       const ordinary = local ? JSON.stringify(portableState(settings), null, 2) : undefined;
       const confidential = JSON.stringify(local ? credentials(settings) : settings);
+      // Serialize saves so rapid edits cannot race on the temporary file.
       const next = queue.catch(() => {}).then(async () => {
         if (confidential !== lastPrivate) {
           await writeAtomic(local ? privateFile : legacy, encrypt(confidential));

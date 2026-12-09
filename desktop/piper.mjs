@@ -71,6 +71,11 @@ export async function voiceDownloaded(root, { voice }) {
   return await exists(file, models[voice].model[0]) && await exists(`${file}.json`, models[voice].config[0]);
 }
 
+/**
+ * Prepare Piper and the selected voice for playback. Reuse cached files and
+ * download missing files on demand. Progress covers only the files being
+ * downloaded, with sizes in bytes and speed in bytes per second.
+ */
 export async function prepareVoice(root, settings, report = () => {}, signal = new AbortController().signal) {
   signal.throwIfAborted();
   if (process.platform !== 'win32' || process.arch !== 'x64') throw new Error('Piper requires Windows x64.');
@@ -100,6 +105,7 @@ export async function prepareVoice(root, settings, report = () => {}, signal = n
     report({ received, total, bytesPerSecond });
   };
   if (total) report({ received, total, bytesPerSecond });
+  // Verify downloads in scratch space before moving them into the reusable cache.
   if (needsRuntime) {
     await withScratch(root, async scratch => {
       const archive = join(scratch, 'piper.zip');

@@ -109,7 +109,7 @@ The viewer response contains a number or `null` for each selected, connected pla
 
 Open **Settings → General** to choose English or Finnish and a Dark or Light app theme. Changes take effect immediately and are saved for the next launch. The OBS overlay keeps its saved design.
 
-In Windows builds, **Launch when I sign in to Windows** registers the current executable in Windows Startup Apps. If you move or replace a portable build and want it to start at sign-in, enable the setting from the new executable. **Check for updates at launch** looks for a newer public stable release on GitHub. Portable builds can download the matching Windows x64 executable beside the current app after checking its size and SHA-256 against the GitHub release metadata. Close the current app and open the new executable from the same folder to reuse your settings. Installed builds open the release page. The repository is currently private, so the app cannot see its releases without authentication.
+In Windows builds, **Launch when I sign in to Windows** registers the current executable in Windows Startup Apps. If you move or replace a portable build and want it to start at sign-in, enable the setting from the new executable. **Check for updates at launch** looks for a newer public stable release on GitHub. Portable builds can download the matching Windows x64 executable beside the current app after checking its size and SHA-256 against the GitHub release metadata. Close the current app and open the new executable from the same folder to reuse your settings. Installed builds open the release page.
 
 ## Test a TTS voice on Windows
 
@@ -152,10 +152,15 @@ To capture the audio in OBS, add **Application Audio Capture (BETA)** and select
 - [x] Add English and Finnish and a Dark / Light setting under General.
 - [ ] Add in-app update downloads and verify notifications against the public release feed.
 - [ ] Add a screenshot of the OBS Browser Source properties.
+- [ ] Explore optional ElevenLabs API support for more natural-sounding chat TTS voices. A paid plan may be required. [ElevenLabs API plans](https://elevenlabs.io/pricing/api)
 - [ ] Explore a native OBS Studio plugin version when development time allows.
 
 See the v1.3.0 plans in [English](NEXT-STEPS-en.md) or [Finnish](NEXT-STEPS-fi.md).
 
 ## Credits
 
-The idea for this project came from YouTube creator [Cako Zone (@cakozone)](https://www.youtube.com/@cakozone) and their [multistream viewer counter](https://cakozone.com.br/contador/).
+Thanks to Cako Zone for inspiring Multistream Helper and giving permission to publish the adapted viewer counter code under the MIT license and include it in the free Windows installer and portable builds. [Original viewer counter](https://cakozone.com.br/contador/) · [Cako Zone on YouTube](https://www.youtube.com/@cakozone)
+
+## License
+
+Multistream Helper is licensed under the [MIT License](LICENSE). Third-party dependencies retain their own licenses.

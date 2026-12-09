@@ -7,7 +7,8 @@
 - [x] Rename the app and packages to **Multistream Helper** and keep the existing Windows profile.
 - [x] Rename the GitHub repository to `multistream-helper` and update `origin` and the release link. The update API uses the repository ID.
 - [ ] Verify accounts, styles, and the OBS URL after upgrading the installed and portable builds.
-- [ ] Verify the original code license and attribution before making the repository public. Keep `.env`, credentials, and local settings out of source control and release packages.
+- [x] Obtain Cako Zone's permission to publish the adapted viewer counter under MIT and include it in the free Windows packages. Keep credit and links to the original counter and YouTube channel in the README.
+- [ ] Before making the repository public, check that Git history and release packages exclude credentials, local settings, and `.env`, and that the Windows packages include the license.
 - [ ] Publish the Windows installer and portable build on GitHub Releases. Record user-facing changes in English in the [changelog](CHANGELOG.md) using `NEW`, `CHANGED`, `FIX`, `REMOVED`, and `DOCS`. Use the version's entries in the GitHub release notes.
 - [x] Check for a newer stable public GitHub Release when the app opens. Show the version found and offer to open its download page.
 - [ ] For installed copies, download and verify the new installer, close the app, install the update, and relaunch. Prepare update metadata and verify the package's authenticity.
@@ -56,6 +57,7 @@
 - [x] Add sliders for voice speed (`length_scale`, lower is faster) and voice variation (`noise_scale`, starting at the model default).
 - [x] Add a single-line test text field with a round white Play button and black triangle. Read the text with the current voice and settings.
 - [x] Document how to capture the TTS audio in OBS Studio.
+- [ ] Explore an optional ElevenLabs API integration for more natural-sounding chat TTS voices alongside Piper. Check free-tier limits and whether the intended use requires a paid plan. [ElevenLabs API plans](https://elevenlabs.io/pricing/api)
 
 ## Documentation
 

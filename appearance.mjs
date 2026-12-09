@@ -28,6 +28,7 @@ export function sanitizeAppearance(input = {}) {
 }
 
 export function appearanceCss(appearance) {
+  // Generate CSS from validated controls so the editor and OBS use the same values.
   const values = sanitizeAppearance(appearance);
   const props = {};
   function set(selector, property, value) {
